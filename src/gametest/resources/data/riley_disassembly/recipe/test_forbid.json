@@ -1,0 +1,5 @@
+{
+  "type": "riley_disassembly:disassembly",
+  "input": "minecraft:stone_button",
+  "disabled": true
+}

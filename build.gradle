@@ -1,0 +1,84 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+group = 'dev.riley.disassembly'
+version = mod_version
+base.archivesName = "riley-disassembly-${minecraft_version}-neoforge"
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+def gameTests = providers.gradleProperty('gameTests').isPresent()
+def clientSmoke = providers.gradleProperty('clientSmoke').isPresent()
+if (gameTests) {
+    sourceSets.main.java.srcDir 'src/gametest/java'
+    sourceSets.main.resources.srcDir 'src/gametest/resources'
+}
+if (clientSmoke) sourceSets.main.java.srcDir 'src/smoke/java'
+
+neoForge {
+    version = neo_version
+    runs {
+        client {
+            client()
+            gameDirectory = file(clientSmoke ? 'run/client-smoke' : 'run/client')
+            if (clientSmoke) {
+                systemProperty 'riley.smoke', 'true'
+                jvmArgument '-Xmx2048m'
+                programArguments.addAll '--width', '1280', '--height', '800'
+            }
+        }
+        server {
+            server()
+            gameDirectory = file('run/server')
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('run/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+    }
+    mods {
+        riley_disassembly { sourceSet sourceSets.main }
+    }
+}
+
+if (clientSmoke) {
+    tasks.named('runClient') {
+        doFirst {
+            def options = file('run/client-smoke/options.txt')
+            options.parentFile.mkdirs()
+            options.setText("""version:3955
+lang:zh_cn
+onboardAccessibility:false
+tutorialStep:none
+pauseOnLostFocus:false
+enableVsync:false
+guiScale:3
+renderDistance:4
+simulationDistance:5
+maxFps:40
+gamma:0.65
+bobView:false
+""", 'UTF-8')
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+processResources {
+    inputs.property 'mod_version', mod_version
+    filesMatching('META-INF/neoforge.mods.toml') { expand(mod_version: mod_version) }
+}
+
+jar {
+    // Verification entry points and fixtures must never ship in the release.
+    onlyIf { !gameTests && !clientSmoke }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

@@ -1,0 +1,164 @@
+{
+  "variants": {
+    "facing=north,lit=false,wheel=empty": {
+      "model": "riley_disassembly:block/table_empty",
+      "y": 0
+    },
+    "facing=east,lit=false,wheel=empty": {
+      "model": "riley_disassembly:block/table_empty",
+      "y": 90
+    },
+    "facing=south,lit=false,wheel=empty": {
+      "model": "riley_disassembly:block/table_empty",
+      "y": 180
+    },
+    "facing=west,lit=false,wheel=empty": {
+      "model": "riley_disassembly:block/table_empty",
+      "y": 270
+    },
+    "facing=north,lit=true,wheel=empty": {
+      "model": "riley_disassembly:block/table_empty_lit",
+      "y": 0
+    },
+    "facing=east,lit=true,wheel=empty": {
+      "model": "riley_disassembly:block/table_empty_lit",
+      "y": 90
+    },
+    "facing=south,lit=true,wheel=empty": {
+      "model": "riley_disassembly:block/table_empty_lit",
+      "y": 180
+    },
+    "facing=west,lit=true,wheel=empty": {
+      "model": "riley_disassembly:block/table_empty_lit",
+      "y": 270
+    },
+    "facing=north,lit=false,wheel=stone": {
+      "model": "riley_disassembly:block/table_stone",
+      "y": 0
+    },
+    "facing=east,lit=false,wheel=stone": {
+      "model": "riley_disassembly:block/table_stone",
+      "y": 90
+    },
+    "facing=south,lit=false,wheel=stone": {
+      "model": "riley_disassembly:block/table_stone",
+      "y": 180
+    },
+    "facing=west,lit=false,wheel=stone": {
+      "model": "riley_disassembly:block/table_stone",
+      "y": 270
+    },
+    "facing=north,lit=true,wheel=stone": {
+      "model": "riley_disassembly:block/table_stone_lit",
+      "y": 0
+    },
+    "facing=east,lit=true,wheel=stone": {
+      "model": "riley_disassembly:block/table_stone_lit",
+      "y": 90
+    },
+    "facing=south,lit=true,wheel=stone": {
+      "model": "riley_disassembly:block/table_stone_lit",
+      "y": 180
+    },
+    "facing=west,lit=true,wheel=stone": {
+      "model": "riley_disassembly:block/table_stone_lit",
+      "y": 270
+    },
+    "facing=north,lit=false,wheel=iron": {
+      "model": "riley_disassembly:block/table_iron",
+      "y": 0
+    },
+    "facing=east,lit=false,wheel=iron": {
+      "model": "riley_disassembly:block/table_iron",
+      "y": 90
+    },
+    "facing=south,lit=false,wheel=iron": {
+      "model": "riley_disassembly:block/table_iron",
+      "y": 180
+    },
+    "facing=west,lit=false,wheel=iron": {
+      "model": "riley_disassembly:block/table_iron",
+      "y": 270
+    },
+    "facing=north,lit=true,wheel=iron": {
+      "model": "riley_disassembly:block/table_iron_lit",
+      "y": 0
+    },
+    "facing=east,lit=true,wheel=iron": {
+      "model": "riley_disassembly:block/table_iron_lit",
+      "y": 90
+    },
+    "facing=south,lit=true,wheel=iron": {
+      "model": "riley_disassembly:block/table_iron_lit",
+      "y": 180
+    },
+    "facing=west,lit=true,wheel=iron": {
+      "model": "riley_disassembly:block/table_iron_lit",
+      "y": 270
+    },
+    "facing=north,lit=false,wheel=diamond": {
+      "model": "riley_disassembly:block/table_diamond",
+      "y": 0
+    },
+    "facing=east,lit=false,wheel=diamond": {
+      "model": "riley_disassembly:block/table_diamond",
+      "y": 90
+    },
+    "facing=south,lit=false,wheel=diamond": {
+      "model": "riley_disassembly:block/table_diamond",
+      "y": 180
+    },
+    "facing=west,lit=false,wheel=diamond": {
+      "model": "riley_disassembly:block/table_diamond",
+      "y": 270
+    },
+    "facing=north,lit=true,wheel=diamond": {
+      "model": "riley_disassembly:block/table_diamond_lit",
+      "y": 0
+    },
+    "facing=east,lit=true,wheel=diamond": {
+      "model": "riley_disassembly:block/table_diamond_lit",
+      "y": 90
+    },
+    "facing=south,lit=true,wheel=diamond": {
+      "model": "riley_disassembly:block/table_diamond_lit",
+      "y": 180
+    },
+    "facing=west,lit=true,wheel=diamond": {
+      "model": "riley_disassembly:block/table_diamond_lit",
+      "y": 270
+    },
+    "facing=north,lit=false,wheel=netherite": {
+      "model": "riley_disassembly:block/table_netherite",
+      "y": 0
+    },
+    "facing=east,lit=false,wheel=netherite": {
+      "model": "riley_disassembly:block/table_netherite",
+      "y": 90
+    },
+    "facing=south,lit=false,wheel=netherite": {
+      "model": "riley_disassembly:block/table_netherite",
+      "y": 180
+    },
+    "facing=west,lit=false,wheel=netherite": {
+      "model": "riley_disassembly:block/table_netherite",
+      "y": 270
+    },
+    "facing=north,lit=true,wheel=netherite": {
+      "model": "riley_disassembly:block/table_netherite_lit",
+      "y": 0
+    },
+    "facing=east,lit=true,wheel=netherite": {
+      "model": "riley_disassembly:block/table_netherite_lit",
+      "y": 90
+    },
+    "facing=south,lit=true,wheel=netherite": {
+      "model": "riley_disassembly:block/table_netherite_lit",
+      "y": 180
+    },
+    "facing=west,lit=true,wheel=netherite": {
+      "model": "riley_disassembly:block/table_netherite_lit",
+      "y": 270
+    }
+  }
+}

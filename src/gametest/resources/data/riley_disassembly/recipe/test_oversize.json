@@ -1,0 +1,36 @@
+{
+  "type": "riley_disassembly:disassembly",
+  "input": "minecraft:flint",
+  "results": [
+    {
+      "id": "minecraft:iron_sword"
+    },
+    {
+      "id": "minecraft:iron_sword"
+    },
+    {
+      "id": "minecraft:iron_sword"
+    },
+    {
+      "id": "minecraft:iron_sword"
+    },
+    {
+      "id": "minecraft:iron_sword"
+    },
+    {
+      "id": "minecraft:iron_sword"
+    },
+    {
+      "id": "minecraft:iron_sword"
+    },
+    {
+      "id": "minecraft:iron_sword"
+    },
+    {
+      "id": "minecraft:iron_sword"
+    },
+    {
+      "id": "minecraft:iron_sword"
+    }
+  ]
+}

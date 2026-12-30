@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="riley_disassembly"
+version="${mod_version}"
+displayName="莱利的拆解台 | Riley's Disassembly Table"
+authors="Riley"
+description='''
+按工作台配方回收材料，保留附魔。手动拆解或接漏斗自动加工。
+Recover crafting materials, extract enchantments and split enchanted books at one table.
+'''
+
+[[dependencies.riley_disassembly]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.riley_disassembly]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"

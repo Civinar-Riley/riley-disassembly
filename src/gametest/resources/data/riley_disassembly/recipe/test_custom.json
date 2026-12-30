@@ -1,0 +1,11 @@
+{
+  "type": "riley_disassembly:disassembly",
+  "input": "minecraft:amethyst_shard",
+  "count": 2,
+  "results": [
+    {
+      "id": "minecraft:flint",
+      "count": 3
+    }
+  ]
+}

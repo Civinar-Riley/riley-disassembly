@@ -1,0 +1,11 @@
+{
+  "type": "riley_disassembly:disassembly",
+  "input": "minecraft:echo_shard",
+  "allow_extra_data": true,
+  "results": [
+    {
+      "id": "minecraft:clay_ball",
+      "count": 2
+    }
+  ]
+}

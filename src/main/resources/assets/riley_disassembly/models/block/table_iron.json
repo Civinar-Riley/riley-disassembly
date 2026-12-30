@@ -1,0 +1,7 @@
+{
+  "parent": "riley_disassembly:block/table_base",
+  "textures": {
+    "top": "riley_disassembly:block/top_iron",
+    "front": "riley_disassembly:block/front"
+  }
+}

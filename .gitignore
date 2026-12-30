@@ -1,0 +1,11 @@
+/.gradle/
+/build/
+/run/
+/tmp/
+/.idea/
+/.vscode/
+*.iml
+*.class
+__pycache__/
+/*.jar
+/设计稿/
