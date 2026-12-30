@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "id": "riley_disassembly:disassembly_table"
+    },
+    "title": {
+      "translate": "advancements.riley_disassembly.root.title"
+    },
+    "description": {
+      "translate": "advancements.riley_disassembly.root.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "background": "riley_disassembly:textures/gui/workshop.png",
+    "show_toast": false
+  },
+  "criteria": {
+    "obtain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "riley_disassembly:disassembly_table"
+          }
+        ]
+      }
+    },
+    "open": {
+      "trigger": "riley_disassembly:open_table"
+    }
+  },
+  "requirements": [
+    [
+      "obtain",
+      "open"
+    ]
+  ]
+}

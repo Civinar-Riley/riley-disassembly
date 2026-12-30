@@ -73,7 +73,7 @@ public final class MachineTests {
         var r = new TestRig(helper);
         r.set(0, Items.OAK_SLAB, 14);
         r.set(1, Items.IRON_SWORD, 1);
-        require(r.table.begin(true) && r.table.remaining() == 2, "wrong initial queue");
+        require(r.table.begin(true, null) && r.table.remaining() == 2, "wrong initial queue");
         r.step(10);
         var extra = new ItemStack(Items.OAK_SLAB, 6);
         require(r.port(Direction.UP).insertItem(0, extra, false).isEmpty(), "external top-up failed");

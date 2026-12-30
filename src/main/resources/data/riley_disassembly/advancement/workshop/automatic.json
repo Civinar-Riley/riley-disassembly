@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:hopper"
+    },
+    "title": {
+      "translate": "advancements.riley_disassembly.automatic.title"
+    },
+    "description": {
+      "translate": "advancements.riley_disassembly.automatic.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "automatic": {
+      "trigger": "riley_disassembly:disassemble",
+      "conditions": {
+        "automatic": true
+      }
+    }
+  },
+  "parent": "riley_disassembly:workshop/batch"
+}

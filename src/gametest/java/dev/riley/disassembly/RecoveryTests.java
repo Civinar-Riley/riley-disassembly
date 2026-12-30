@@ -53,7 +53,7 @@ public final class RecoveryTests {
         require(r.at(BOOKS).isEmpty() && r.wear() == 2, "split cost");
         r.inv.setItem(0, r.inv.removeItem(OUTPUT + 2, 1));
         r.status(Status.SINGLE_ENCHANTMENT);
-        require(!r.table.begin(false), "split one enchantment");
+        require(!r.table.begin(false, null), "split one enchantment");
         r.success();
     }
 
@@ -69,7 +69,7 @@ public final class RecoveryTests {
         r.inv.setItem(0, book.copy());
         r.set(BOOKS, Items.BOOK, 1);
         r.status(Status.NEED_BOOKS);
-        require(!r.table.begin(false) && r.plan().books() == 2 && ItemStack.matches(book, r.at(0)), "partial book loss");
+        require(!r.table.begin(false, null) && r.plan().books() == 2 && ItemStack.matches(book, r.at(0)), "partial book loss");
         r.set(BOOKS, Items.BOOK, 2);
         r.manual();
         r.step(40);
@@ -112,7 +112,7 @@ public final class RecoveryTests {
         pick.setDamageValue(pick.getMaxDamage() - 1);
         r.inv.setItem(0, pick.copy());
         r.status(Status.WORN_OUT);
-        require(!r.table.begin(false) && ItemStack.matches(r.at(0), pick), "destroyed tool");
+        require(!r.table.begin(false, null) && ItemStack.matches(r.at(0), pick), "destroyed tool");
         r.inv.setItem(0, r.enchant(pick.copy(), Enchantments.UNBREAKING, 3));
         r.set(BOOKS, Items.BOOK, 1);
         r.manual();
@@ -168,7 +168,7 @@ public final class RecoveryTests {
         box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.IRON_INGOT, 8))));
         r.inv.setItem(0, box.copy());
         r.status(Status.CONTAINER);
-        require(!r.table.begin(false) && ItemStack.matches(r.at(0), box), "nonempty box consumed");
+        require(!r.table.begin(false, null) && ItemStack.matches(r.at(0), box), "nonempty box consumed");
         var data = new CompoundTag();
         data.putString("inventory", "opaque");
         var unknown = new ItemStack(Items.CHEST);
@@ -225,7 +225,7 @@ public final class RecoveryTests {
         var flint = r.enchant(new ItemStack(Items.FLINT), Enchantments.UNBREAKING, 1);
         r.inv.setItem(0, flint.copy());
         r.status(Status.TOO_MANY);
-        require(!r.table.begin(false) && ItemStack.matches(r.at(0), flint), "truncated eleven outputs");
+        require(!r.table.begin(false, null) && ItemStack.matches(r.at(0), flint), "truncated eleven outputs");
         r.set(0, Items.FLINT, 1);
         r.manual();
         r.step(40);

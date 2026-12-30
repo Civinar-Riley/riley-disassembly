@@ -1,4 +1,4 @@
-"""Build artwork and recipes from the local mockup or the bundled source sprites.
+"""Build artwork, recipes and advancements from the local mockup or bundled source sprites.
 Run from anywhere with Python 3.10+ and Pillow. The built mod needs neither.
 """
 from __future__ import annotations
@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from PIL import Image, ImageEnhance, ImageOps
+from PIL import Image, ImageColor, ImageEnhance, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / 'src/main/resources'
@@ -204,7 +204,57 @@ def recipes():
     write_json(DATA / 'tags/item/blacklist.json', {'replace': False, 'values': []})
 
 
+def advancements():
+    # Tile two staggered rows of dark workshop planks behind the advancement tree.
+    palette = [ImageColor.getrgb(c) for c in ('#271c1a', '#362520', '#402e25', '#48332a', '#503a2e', '#594232')]
+    grain = [
+        '5555545555554450', '3333332233333330', '3244443333244430', '3332222233332230',
+        '3443333334433330', '3333322333344430', '2222222122222220', '0000000000000000',
+    ]
+    tile = Image.new('RGB', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            color = grain[y % 8][(x + 8 * (y // 8)) % 16]
+            tile.putpixel((x, y), palette[int(color)])
+    texture('gui/workshop', tile)
+
+    def completed(**conditions):
+        return {'trigger': f'{NS}:disassemble', 'conditions': conditions}
+
+    def node(name, icon, parent, criteria, frame='task'):
+        key = f'advancements.{NS}.{name}'
+        display = {'icon': {'id': icon}, 'title': {'translate': key + '.title'},
+                   'description': {'translate': key + '.description'}, 'frame': frame,
+                   'announce_to_chat': frame == 'challenge'}
+        entry = {'display': display, 'criteria': criteria}
+        if parent:
+            entry['parent'] = f'{NS}:workshop/{parent}'
+        else:
+            display.update(background=f'{NS}:textures/gui/workshop.png', show_toast=False)
+            entry['requirements'] = [list(criteria)]  # Acquire a table OR open a shared one.
+        if frame == 'challenge':
+            entry['rewards'] = {'experience': 50}
+        write_json(DATA / 'advancement/workshop' / (name + '.json'), entry)
+
+    node('root', f'{NS}:{TABLE}', None, {
+        'obtain': {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': f'{NS}:{TABLE}'}]}},
+        'open': {'trigger': f'{NS}:open_table'}})
+    node('first', 'minecraft:iron_ingot', 'root', {'disassemble': completed()})
+    node('batch', 'minecraft:oak_slab', 'first', {'two_batches': completed(automatic=False, batches={'min': 2})})
+    node('automatic', 'minecraft:hopper', 'batch', {'automatic': completed(automatic=True)}, 'goal')
+    node('extract', 'minecraft:enchanted_book', 'first', {'extract': completed(
+        input={'predicates': {'minecraft:enchantments': [{}]}}, output={'items': 'minecraft:enchanted_book'})})
+    node('split', 'minecraft:bookshelf', 'extract', {'split': completed(input={'items': 'minecraft:enchanted_book'})}, 'goal')
+    node('bamboo', 'minecraft:bamboo', 'first', {'bamboo': completed(
+        input={'items': 'minecraft:stick'}, output={'items': 'minecraft:bamboo'})})
+    node('last_turn', f'{NS}:stone_wheel', 'first', {'break_wheel': completed(
+        wheel={'predicates': {'minecraft:damage': {'durability': 1}}})})
+    node('all_wheels', f'{NS}:netherite_wheel', 'last_turn', {
+        wheel: completed(wheel={'items': f'{NS}:{wheel}_wheel'}) for wheel in WHEELS}, 'challenge')
+
+
 if __name__ == '__main__':
     sprites(read_art())
     models()
     recipes()
+    advancements()

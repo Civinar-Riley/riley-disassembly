@@ -58,6 +58,29 @@ def check_model(name):
             check(all(0 <= n <= 16 for n in face['uv']), f'{name} UV outside atlas')
 
 
+def check_advancements(lang):
+    tree = {p.stem: read(p) for p in (DATA / 'advancement/workshop').glob('*.json')}
+    check(len(tree) == 9 and 'root' in tree, 'Expected nine workshop advancements')
+    background = tree['root']['display']['background']
+    check(background.startswith(NS + ':') and (ART / background.split(':')[1]).is_file(), background)
+    for name, node in tree.items():
+        display = node['display']
+        for field in ('title', 'description'):
+            key = display[field]['translate']
+            check(key == f'advancements.{NS}.{name}.{field}' and key in lang, key)
+        icon = display['icon']['id']
+        if icon.startswith(NS + ':'):
+            check_model(f'{NS}:item/{icon.split(":")[1]}')
+        seen = set()
+        while 'parent' in node:
+            parent = node['parent']
+            check(parent.startswith(f'{NS}:workshop/') and parent not in seen, parent)
+            seen.add(parent)
+            node = tree[parent.split('/')[1]]
+        check(node is tree['root'], f'Detached advancement {name}')
+    return len(tree)
+
+
 def check_resources():
     for path in RES.rglob('*.json'):
         read(path)
@@ -66,7 +89,8 @@ def check_resources():
         raw = image.read_bytes()
         check(raw[:8] == b'\x89PNG\r\n\x1a\n', image)
         size = struct.unpack('>II', raw[16:24])
-        check(size == ((64, 16) if image.stem == 'symbols' else (32, 32)), image)
+        expected = {'symbols': (64, 16), 'workshop': (16, 16)}
+        check(size == expected.get(image.stem, (32, 32)), image)
     zh, en = [read(ART / f'lang/{lang}.json') for lang in ('zh_cn', 'en_us')]
     check(zh.keys() == en.keys(), zh.keys() ^ en.keys())
     for key in zh:
@@ -88,7 +112,8 @@ def check_resources():
         check_model(f'{NS}:item/{recipe.stem}')
         check(read(recipe)['result'] == {'id': f'{NS}:{recipe.stem}', 'count': 1}, recipe)
         check(read(DATA / 'advancement/recipes' / recipe.name)['rewards']['recipes'] == [f'{NS}:{recipe.stem}'], recipe)
-    print(f'Resources OK | {len(variants)} states | {len(recipes)} recipes | {len(en)} zh/en pairs')
+    count = check_advancements(zh)
+    print(f'Resources OK | {len(variants)} states | {len(recipes)} recipes | {count} advancements | {len(en)} zh/en pairs')
 
 
 def check_jar(path):
@@ -97,7 +122,10 @@ def check_jar(path):
     with ZipFile(path) as jar:
         names = set(jar.namelist())
         check(len(names) == len(jar.namelist()) and jar.testzip() is None, 'Invalid archive or duplicate entry')
-        mod = tomllib.loads(jar.read('META-INF/neoforge.mods.toml').decode('utf8'))['mods'][0]
+        metadata = tomllib.loads(jar.read('META-INF/neoforge.mods.toml').decode('utf8'))
+        check(metadata['license'] == 'MIT' and jar.read('META-INF/LICENSE') == (ROOT / 'LICENSE').read_bytes(),
+              'Missing or inconsistent MIT license')
+        mod = metadata['mods'][0]
         check(mod['modId'] == NS and mod['version'] == version, mod)
         for name in names:
             check(not any(s in name.lower() for s in ('test', 'smoke', 'empty.nbt', 'corail', '.java', '.jar', '.html', '.pdf')), name)

@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "riley_disassembly:stone_wheel"
+    },
+    "title": {
+      "translate": "advancements.riley_disassembly.last_turn.title"
+    },
+    "description": {
+      "translate": "advancements.riley_disassembly.last_turn.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "break_wheel": {
+      "trigger": "riley_disassembly:disassemble",
+      "conditions": {
+        "wheel": {
+          "predicates": {
+            "minecraft:damage": {
+              "durability": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "parent": "riley_disassembly:workshop/first"
+}

@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:bookshelf"
+    },
+    "title": {
+      "translate": "advancements.riley_disassembly.split.title"
+    },
+    "description": {
+      "translate": "advancements.riley_disassembly.split.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "split": {
+      "trigger": "riley_disassembly:disassemble",
+      "conditions": {
+        "input": {
+          "items": "minecraft:enchanted_book"
+        }
+      }
+    }
+  },
+  "parent": "riley_disassembly:workshop/extract"
+}

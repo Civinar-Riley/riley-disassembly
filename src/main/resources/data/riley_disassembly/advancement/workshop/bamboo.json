@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:bamboo"
+    },
+    "title": {
+      "translate": "advancements.riley_disassembly.bamboo.title"
+    },
+    "description": {
+      "translate": "advancements.riley_disassembly.bamboo.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "bamboo": {
+      "trigger": "riley_disassembly:disassemble",
+      "conditions": {
+        "input": {
+          "items": "minecraft:stick"
+        },
+        "output": {
+          "items": "minecraft:bamboo"
+        }
+      }
+    }
+  },
+  "parent": "riley_disassembly:workshop/first"
+}

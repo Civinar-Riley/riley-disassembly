@@ -50,8 +50,8 @@ final class TestRig {
     void step(int ticks) {
         for (int i = 0; i < ticks; i++) TableEntity.serverTick(level, pos, level.getBlockState(pos), table);
     }
-    void manual() { require(table.begin(false), "cannot start: " + table.view()); }
-    void auto() { require(table.toggle(), "cannot switch mode"); }
+    void manual() { require(table.begin(false, null), "cannot start: " + table.view()); }
+    void auto() { require(table.toggle(null), "cannot switch mode"); }
     void signal(boolean on) { level.setBlockAndUpdate(pos.west(), (on ? Blocks.REDSTONE_BLOCK : Blocks.AIR).defaultBlockState()); }
     void status(Status expected) { require(table.view().status() == expected, "expected " + expected + " but got " + table.view()); }
     void stack(int slot, Item item, int count) {

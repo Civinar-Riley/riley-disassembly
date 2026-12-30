@@ -1,0 +1,53 @@
+{
+  "display": {
+    "icon": {
+      "id": "riley_disassembly:netherite_wheel"
+    },
+    "title": {
+      "translate": "advancements.riley_disassembly.all_wheels.title"
+    },
+    "description": {
+      "translate": "advancements.riley_disassembly.all_wheels.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "stone": {
+      "trigger": "riley_disassembly:disassemble",
+      "conditions": {
+        "wheel": {
+          "items": "riley_disassembly:stone_wheel"
+        }
+      }
+    },
+    "iron": {
+      "trigger": "riley_disassembly:disassemble",
+      "conditions": {
+        "wheel": {
+          "items": "riley_disassembly:iron_wheel"
+        }
+      }
+    },
+    "diamond": {
+      "trigger": "riley_disassembly:disassemble",
+      "conditions": {
+        "wheel": {
+          "items": "riley_disassembly:diamond_wheel"
+        }
+      }
+    },
+    "netherite": {
+      "trigger": "riley_disassembly:disassemble",
+      "conditions": {
+        "wheel": {
+          "items": "riley_disassembly:netherite_wheel"
+        }
+      }
+    }
+  },
+  "parent": "riley_disassembly:workshop/last_turn",
+  "rewards": {
+    "experience": 50
+  }
+}

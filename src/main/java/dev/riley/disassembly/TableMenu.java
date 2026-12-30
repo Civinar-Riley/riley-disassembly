@@ -118,9 +118,9 @@ public final class TableMenu extends AbstractContainerMenu {
             case SELECT, SELECT + 1, SELECT + 2 -> table.select(action);
             case PREVIOUS -> table.cycle(-1);
             case NEXT -> table.cycle(1);
-            case START, BATCH -> table.begin(action == BATCH);
+            case START, BATCH -> table.begin(action == BATCH, player.getUUID());
             case STOP -> table.stop();
-            case TOGGLE -> table.toggle();
+            case TOGGLE -> table.toggle(player.getUUID());
             case COLLECT -> collect(player, OUTPUT, SIZE);
             default -> false;
         };

@@ -1,6 +1,6 @@
 # 莱利的拆解台 · Riley's Disassembly Table
 
-**Minecraft 1.21.1 · NeoForge · Java 21**
+**Minecraft 1.21.1 · NeoForge · Java 21**　[下载 v1.1.0](https://github.com/Civinar-Riley/riley-disassembly/releases/tag/v1.1.0) · [MIT 许可证](LICENSE)
 
 一张拆解台就能回收合成材料、取出装备附魔、拆分附魔书。装上磨盘即可手动使用，接入漏斗和燃料就能自动加工。
 
@@ -8,7 +8,7 @@
 
 ## 安装与合成
 
-将 `riley-disassembly-1.21.1-neoforge-1.0.0.jar` 放入游戏实例的 `mods/` 目录。联机时，客户端与服务端都要安装。模组独立运行，无需其他前置模组。可按下方[构建步骤](#构建与验证)从源码生成安装包。
+将 [`riley-disassembly-1.21.1-neoforge-1.1.0.jar`](https://github.com/Civinar-Riley/riley-disassembly/releases/download/v1.1.0/riley-disassembly-1.21.1-neoforge-1.1.0.jar) 放入游戏实例的 `mods/` 目录。联机时，客户端与服务端都要安装。模组独立运行，无需其他前置模组。升级时请替换旧版 JAR。
 
 - 合成**拆解台**时，把工作台放在正中，四角放木板，其余四格放铁锭。木板可以混用。
 - 合成**石磨盘、铁磨盘或钻石磨盘**时，把木棍放在正中，上下左右各放一份同种材料。三种磨盘分别使用圆石、铁锭或钻石。
@@ -30,6 +30,26 @@
 | 拆解前的材料与附魔预览 | 拆解后的产物与备用格 |
 | --- | --- |
 | ![铁剑拆解预览](docs/images/table.png) | ![铁剑材料和附魔书](docs/images/products.png) |
+
+## 工坊进度
+
+获得或打开拆解台后，按默认键 **L**，在进度界面选择「莱利的拆解台」。这一页共有 9 项进度，分支可以按自己的顺序探索。
+
+![中文客户端中的莱利的拆解台进度页，展示全部九项进度](docs/images/advancements.png)
+
+| 进度 | 解锁方法 |
+| --- | --- |
+| 莱利的拆解台 | 获得或打开拆解台，共用一张台也能解锁。 |
+| 物归原料 | 完成第一份拆解。 |
+| 一气呵成 | 在同一格放入 12 个橡木台阶，按住 Shift 点击「拆解一份」，等两份都拆完。其他物品连拆两份也可以。 |
+| 解放双手 | 加入燃料，开启自动模式并加工完一份。 |
+| 跃然纸上 | 用普通书接收物品上的附魔。 |
+| 分卷珍藏 | 把带有多条附魔的书拆成多本单附魔书。 |
+| 节外生枝 | 放入木棍，切换到竹子配方，拆回竹子。 |
+| 最后一转 | 完成一份拆解，恰好用尽磨盘耐久。 |
+| 千锤百磨 | 石、铁、钻石和下界合金磨盘各用一次，完成挑战获得 50 点经验。 |
+
+拆解完成时，进度记给启动手动任务或开启本次自动模式的玩家。关掉界面也能获得进度，只需在结算时在线。其他人帮忙取走产物不影响归属。旧存档里已开启自动模式的拆解台，升级后关掉再开启一次即可记录操作者。
 
 ## 漏斗与红石
 
@@ -65,9 +85,13 @@
 ~~~sh
 ./gradlew -PgameTests runGameTestServer
 ./gradlew -PclientSmoke runClient
-python tools/verify.py build/libs/riley-disassembly-1.21.1-neoforge-1.0.0.jar
+python tools/verify.py build/libs/riley-disassembly-1.21.1-neoforge-1.1.0.jar
 ~~~
 
 客户端验收会在 `run/client-smoke/` 中创建独立测试世界，截图和检查结果位于该目录的 `verification/` 下。测试入口、测试配方和测试世界均不随正式包分发。
 
-资源已纳入仓库，常规构建无需 Python。维护贴图、模型和配方时，可用 `tools/generate_assets.py` 读取 `tools/art/` 中的素材重新生成资源。使用本地交互样稿时会优先读取 `设计稿/` 下的 HTML。生成素材需要 Pillow，生成磨盘预览还需要 NumPy 和中文字体，可通过 `RILEY_FONT` 指定字体文件。
+资源已纳入仓库，常规构建无需 Python。维护贴图、模型、配方和进度时，可用 `tools/generate_assets.py` 读取 `tools/art/` 中的素材重新生成资源。使用本地交互样稿时会优先读取 `设计稿/` 下的 HTML。生成素材需要 Pillow，生成磨盘预览还需要 NumPy 和中文字体，可通过 `RILEY_FONT` 指定字体文件。
+
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE)。发布的模组 JAR 在 `META-INF/LICENSE` 中包含许可全文。

@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
@@ -63,7 +64,12 @@ public final class TableBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof TableEntity table) player.openMenu(table);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof TableEntity table) {
+            boolean opened = player.openMenu(table).isPresent();
+            if (opened && player instanceof ServerPlayer serverPlayer && !player.isSpectator()) {
+                Disassembly.OPEN_TABLE.get().trigger(serverPlayer);
+            }
+        }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 

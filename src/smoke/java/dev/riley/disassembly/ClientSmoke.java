@@ -2,7 +2,9 @@ package dev.riley.disassembly;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -52,6 +54,8 @@ public final class ClientSmoke {
     private static String capture;
     private static CompletableFuture<Void> serverAction;
     private static final Path OUT = Path.of("verification");
+    private static final List<String> ADVANCEMENTS = List.of("root", "first", "batch", "automatic", "extract",
+            "split", "bamboo", "last_turn", "all_wheels");
 
     private static void next() {
         Disassembly.LOGGER.info("[TableSmoke] Completed step {}", phase++);
@@ -131,7 +135,7 @@ public final class ClientSmoke {
         table.inventory.setItem(WHEEL, new ItemStack(Disassembly.IRON.get()));
         table.inventory.setItem(0, new ItemStack(Items.CRAFTING_TABLE, 24));
         table.inventory.setItem(FUEL, new ItemStack(Items.COAL));
-        table.toggle();
+        table.toggle(null);
         player.teleportTo(level, 6.9, 64.0, 6.35, -36.66f, 22.7f);
     }
 
@@ -149,6 +153,53 @@ public final class ClientSmoke {
         player.getInventory().setItem(0, new ItemStack(Items.BOOK, 12));
         player.getInventory().setItem(1, new ItemStack(Items.COAL, 8));
         player.getInventory().setChanged();
+    }
+
+    private static void prepareWheel(ServerLevel level, WheelItem item, int batches) {
+        var table = (TableEntity)level.getBlockEntity(POS);
+        table.loadWithComponents(new CompoundTag(), level.registryAccess());
+        var wheel = new ItemStack(item);
+        if (batches == 2) wheel.setDamageValue(wheel.getMaxDamage() - 2);
+        table.inventory.setItem(WHEEL, wheel);
+        table.inventory.setItem(0, new ItemStack(Items.OAK_SLAB, batches * 6));
+    }
+
+    private static void checkAdvancements(ServerLevel level, ServerPlayer player) {
+        for (var name : ADVANCEMENTS) {
+            var holder = level.getServer().getAdvancements().get(Disassembly.id("workshop/" + name));
+            require(holder != null && player.getAdvancements().getOrStartProgress(holder).isDone(), "not earned: " + name);
+        }
+    }
+
+    private static void showAdvancements(Minecraft mc) {
+        var manager = mc.getConnection().getAdvancements();
+        var root = manager.get(Disassembly.id("workshop/root"));
+        if (root == null) return;
+        // Supply deterministic mouse positions even when the virtual display has no pointer focus.
+        var screen = new AdvancementsScreen(manager) {
+            @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+                int x = 0, y = 0;
+                if (phase >= 27 && !"advancements".equals(capture)) {
+                    var node = manager.getTree().get(Disassembly.id("workshop/all_wheels"));
+                    var challenge = getAdvancementWidget(node);
+                    var start = getAdvancementWidget(node.root());
+                    x = width / 2 + (challenge.getX() - start.getX()) / 2;
+                    y = height / 2 + 4 + challenge.getY() - start.getY();
+                }
+                super.render(graphics, x, y, partialTick);
+            }
+        };
+        mc.setScreen(screen);
+        manager.setSelectedTab(root, true);
+        for (var name : ADVANCEMENTS) {
+            var node = manager.getTree().get(Disassembly.id("workshop/" + name));
+            require(node != null && node.root().holder().equals(root) && screen.getAdvancementWidget(node) != null,
+                    "missing workshop widget: " + name);
+            var display = node.advancement().display().orElseThrow();
+            require(!display.getTitle().getString().startsWith("advancements.")
+                    && !display.getDescription().getString().startsWith("advancements."), "untranslated: " + name);
+        }
+        next();
     }
 
     private static void press(TableScreen screen, int x, int y) {
@@ -227,6 +278,23 @@ public final class ClientSmoke {
             require(mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit).consumesAction(), "cannot use block");
             next();
         }
+        if (phase == 25 && mc.screen == null) {
+            showAdvancements(mc);
+        } else if (phase == 26 && mc.screen instanceof AdvancementsScreen && ticks >= 12) {
+            capture("advancements");
+        } else if (phase == 27 && mc.screen instanceof AdvancementsScreen && ticks >= 12) {
+            capture("challenge");
+        } else if (phase == 28) {
+            String report = "PASS | 40 states, 240 face groups, 5 item models, right-click open, preview, manual sword, take all, book split, recipe choice, automatic work, stop, batch, 9 earned and rendered advancements";
+            Files.writeString(OUT.resolve("result.txt"), report);
+            Disassembly.LOGGER.info("[TableSmoke] {}", report);
+            phase = -1;
+            mc.setScreen(null);
+            mc.level.disconnect();
+            mc.disconnect();
+            mc.stop();
+            return;
+        }
         if (!(mc.screen instanceof TableScreen screen)) return;
         GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 24, 24);
         var menu = screen.getMenu();
@@ -293,14 +361,25 @@ public final class ClientSmoke {
             case 17 -> {
                 if (menu.automatic() || menu.remaining() != 0) return;
                 require(menu.heat() > 0, "manual switch lost residual heat");
-                String report = "PASS | 40 states, 240 face groups, 5 item models, right-click open, preview, manual sword, take all, book split, recipe choice, automatic work, stop";
-                Files.writeString(OUT.resolve("result.txt"), report);
-                Disassembly.LOGGER.info("[TableSmoke] {}", report);
-                phase = -1;
+                server(mc, (level, player) -> prepareWheel(level, Disassembly.STONE.get(), 2));
+                next();
+            }
+            case 18, 20, 22 -> {
+                var wheel = phase == 18 ? Disassembly.STONE.get() : phase == 20 ? Disassembly.DIAMOND.get() : Disassembly.NETHERITE.get();
+                if (!menu.getSlot(WHEEL).getItem().is(wheel) || menu.hasOutput() || menu.status() != Status.READY) return;
+                mc.gameMode.handleInventoryButtonClick(menu.containerId, phase == 18 ? BATCH : START);
+                next();
+            }
+            case 19, 21, 23 -> {
+                if (!menu.hasOutput() || menu.remaining() != 0 || menu.getSlot(0).hasItem()) return;
+                if (phase == 19) server(mc, (level, player) -> prepareWheel(level, Disassembly.DIAMOND.get(), 1));
+                if (phase == 21) server(mc, (level, player) -> prepareWheel(level, Disassembly.NETHERITE.get(), 1));
+                if (phase == 23) server(mc, ClientSmoke::checkAdvancements);
+                next();
+            }
+            case 24 -> {
                 mc.player.closeContainer();
-                mc.level.disconnect();
-                mc.disconnect();
-                mc.stop();
+                next();
             }
         }
     }

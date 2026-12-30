@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancements.riley_disassembly.extract.title"
+    },
+    "description": {
+      "translate": "advancements.riley_disassembly.extract.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "extract": {
+      "trigger": "riley_disassembly:disassemble",
+      "conditions": {
+        "input": {
+          "predicates": {
+            "minecraft:enchantments": [
+              {}
+            ]
+          }
+        },
+        "output": {
+          "items": "minecraft:enchanted_book"
+        }
+      }
+    }
+  },
+  "parent": "riley_disassembly:workshop/first"
+}

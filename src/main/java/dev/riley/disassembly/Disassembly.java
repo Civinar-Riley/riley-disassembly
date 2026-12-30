@@ -1,6 +1,8 @@
 package dev.riley.disassembly;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.advancements.critereon.PlayerTrigger;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
@@ -38,6 +40,7 @@ public final class Disassembly {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
     private static final DeferredRegister<RecipeType<?>> TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, ID);
     private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, ID);
+    private static final DeferredRegister<CriterionTrigger<?>> TRIGGERS = DeferredRegister.create(Registries.TRIGGER_TYPE, ID);
 
     public static final DeferredBlock<TableBlock> TABLE = BLOCKS.register("disassembly_table", () ->
             new TableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(3.0F, 6.0F)
@@ -54,6 +57,8 @@ public final class Disassembly {
     static final Supplier<RecipeType<RecoveryRecipe>> RECOVERY = TYPES.register("disassembly", () ->
             RecipeType.simple(id("disassembly")));
     static final Supplier<RecipeSerializer<RecoveryRecipe>> SERIALIZER = SERIALIZERS.register("disassembly", RecoveryRecipe.Serializer::new);
+    static final Supplier<PlayerTrigger> OPEN_TABLE = TRIGGERS.register("open_table", PlayerTrigger::new);
+    static final Supplier<DisassemblyTrigger> DISASSEMBLE = TRIGGERS.register("disassemble", DisassemblyTrigger::new);
 
     public Disassembly(IEventBus bus) {
         BLOCKS.register(bus);
@@ -62,6 +67,7 @@ public final class Disassembly {
         MENUS.register(bus);
         TYPES.register(bus);
         SERIALIZERS.register(bus);
+        TRIGGERS.register(bus);
         bus.addListener(Disassembly::capabilities);
         bus.addListener(Disassembly::creativeTabs);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> CraftingIndex.clear());

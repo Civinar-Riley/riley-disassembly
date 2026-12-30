@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_slab"
+    },
+    "title": {
+      "translate": "advancements.riley_disassembly.batch.title"
+    },
+    "description": {
+      "translate": "advancements.riley_disassembly.batch.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "two_batches": {
+      "trigger": "riley_disassembly:disassemble",
+      "conditions": {
+        "automatic": false,
+        "batches": {
+          "min": 2
+        }
+      }
+    }
+  },
+  "parent": "riley_disassembly:workshop/first"
+}

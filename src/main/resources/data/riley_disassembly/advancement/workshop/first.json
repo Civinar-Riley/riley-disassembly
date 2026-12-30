@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_ingot"
+    },
+    "title": {
+      "translate": "advancements.riley_disassembly.first.title"
+    },
+    "description": {
+      "translate": "advancements.riley_disassembly.first.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "disassemble": {
+      "trigger": "riley_disassembly:disassemble",
+      "conditions": {}
+    }
+  },
+  "parent": "riley_disassembly:workshop/root"
+}

@@ -21,9 +21,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 import static dev.riley.disassembly.TableInventory.*;
 
@@ -35,6 +37,8 @@ public final class TableEntity extends BlockEntity implements MenuProvider {
     private int heat;
     private int progress;
     private Order order;
+    // A manual order or an uninterrupted automatic session belongs to its initiator.
+    @Nullable private UUID operator;
     private View cached;
     private Object generation;
     private boolean powered;
@@ -50,6 +54,7 @@ public final class TableEntity extends BlockEntity implements MenuProvider {
         final int books;
         final NonNullList<ItemStack> results;
         int remaining;
+        int completed;
         int duration;
 
         Order(ItemStack input, RecoveryPlan plan, int remaining, int duration) {
@@ -67,6 +72,7 @@ public final class TableEntity extends BlockEntity implements MenuProvider {
             original = ItemStack.parseOptional(registries, tag.getCompound("Original"));
             recipe = ResourceLocation.tryParse(tag.getString("Recipe"));
             remaining = Mth.clamp(tag.getInt("Remaining"), 0, 99);
+            completed = Mth.clamp(tag.getInt("Completed"), 0, 99);
             duration = tag.getInt("Duration");
             books = tag.getInt("Books");
             results = NonNullList.withSize(Packing.SIZE, ItemStack.EMPTY);
@@ -78,6 +84,7 @@ public final class TableEntity extends BlockEntity implements MenuProvider {
             tag.put("Original", original.save(registries));
             tag.putString("Recipe", recipe.toString());
             tag.putInt("Remaining", remaining);
+            tag.putInt("Completed", completed);
             tag.putInt("Duration", duration);
             tag.putInt("Books", books);
             return ContainerHelper.saveAllItems(tag, results, registries);
@@ -137,33 +144,36 @@ public final class TableEntity extends BlockEntity implements MenuProvider {
         return true;
     }
 
-    boolean toggle() {
+    boolean toggle(@Nullable UUID player) {
         if (!automatic && order != null) return false;
         automatic = !automatic;
-        cancel();
+        if (automatic) operator = player;
+        clearOrder();
         return true;
     }
 
-    boolean begin(boolean all) {
+    boolean begin(boolean all, @Nullable UUID player) {
         if (automatic || order != null) return false;
         View view = view();
         if (!view.ready()) return false;
         var stack = inventory.getItem(selected);
         int batches = all ? stack.getCount() / view.plan().count() : 1;
         order = new Order(stack, view.plan(), batches, view.duration());
+        operator = player;
         changed();
         return true;
     }
 
     boolean stop() {
         if (automatic || order == null) return false;
-        cancel();
+        clearOrder();
         return true;
     }
 
-    private void cancel() {
+    private void clearOrder() {
         progress = 0;
         order = null;
+        if (!automatic) operator = null;
         changed();
     }
 
@@ -185,7 +195,7 @@ public final class TableEntity extends BlockEntity implements MenuProvider {
         if (cached != null && generation == live.generation && powered == signal) return cached;
         generation = live.generation;
         powered = signal;
-        if (order != null && !order.matches(inventory.getItem(selected), planAt(selected))) cancel();
+        if (order != null && !order.matches(inventory.getItem(selected), planAt(selected))) clearOrder();
         if (automatic && order == null) selected = nextInput();
         var plan = planAt(selected);
         var wheel = Wheel.of(inventory.getItem(WHEEL));
@@ -218,6 +228,7 @@ public final class TableEntity extends BlockEntity implements MenuProvider {
 
     static void serverTick(Level level, BlockPos pos, BlockState state, TableEntity table) {
         boolean working = (table.automatic || table.order != null) && table.advance();
+        if (table.isRemoved()) return; // A data pack can remove the table in an advancement reward.
         Wheel wheel = Wheel.of(table.inventory.getItem(WHEEL));
         boolean lit = working && table.automatic && wheel != Wheel.EMPTY;
         if (state.getValue(TableBlock.LIT) != lit || state.getValue(TableBlock.WHEEL) != wheel) {
@@ -255,19 +266,27 @@ public final class TableEntity extends BlockEntity implements MenuProvider {
     private void finish(RecoveryPlan plan) {
         inventory.removeItem(selected, plan.count());
         if (plan.books() > 0) inventory.removeItem(BOOKS, plan.books());
-        var wheel = inventory.getItem(WHEEL).copy();
+        var wheel = inventory.getItem(WHEEL);
         boolean broken = wheel.getDamageValue() + 1 >= wheel.getMaxDamage();
         if (broken) {
             inventory.setItem(WHEEL, ItemStack.EMPTY);
             level.playSound(null, worldPosition, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 0.6F, 1.0F);
         } else {
-            wheel.setDamageValue(wheel.getDamageValue() + 1);
-            inventory.setItem(WHEEL, wheel);
+            var worn = wheel.copy();
+            worn.setDamageValue(wheel.getDamageValue() + 1);
+            inventory.setItem(WHEEL, worn);
         }
         if (!automatic) level.playSound(null, worldPosition, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.42F, 1.15F);
-        progress = 0;
-        if (--order.remaining <= 0) order = null;
-        changed();
+        var finished = order;
+        var player = operator == null ? null : level.getServer().getPlayerList().getPlayer(operator);
+        finished.completed++;
+        if (--finished.remaining <= 0) clearOrder();
+        else {
+            progress = 0;
+            changed();
+        }
+        // Advancement rewards may run commands. Commit the entire batch before notifying listeners.
+        if (player != null) Disassembly.DISASSEMBLE.get().trigger(player, finished.original, plan, wheel, automatic, finished.completed);
     }
 
     @Override
@@ -276,6 +295,7 @@ public final class TableEntity extends BlockEntity implements MenuProvider {
         ContainerHelper.saveAllItems(tag, inventory.getItems(), registries);
         tag.putInt("Selected", selected);
         tag.putBoolean("Auto", automatic);
+        if (operator != null) tag.putUUID("Operator", operator);
         tag.putInt("Heat", heat);
         tag.putInt("Progress", progress);
         if (order != null) tag.put("Order", order.save(registries));
@@ -294,6 +314,7 @@ public final class TableEntity extends BlockEntity implements MenuProvider {
         heat = Math.max(0, tag.getInt("Heat"));
         order = tag.contains("Order") ? new Order(tag.getCompound("Order"), registries) : null;
         if (order != null && (order.original.isEmpty() || order.recipe == null || order.remaining == 0 || order.duration <= 0)) order = null;
+        operator = (automatic || order != null) && tag.hasUUID("Operator") ? tag.getUUID("Operator") : null;
         progress = order == null ? 0 : Mth.clamp(tag.getInt("Progress"), 0, order.duration - 1);
         preferences.clear();
         CompoundTag choices = tag.getCompound("Choices");
