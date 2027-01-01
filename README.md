@@ -1,6 +1,6 @@
 # 莱利的拆解台 · Riley's Disassembly Table
 
-**Minecraft 1.21.1 · NeoForge · Java 21**　[下载 v1.1.0](https://github.com/Civinar-Riley/riley-disassembly/releases/tag/v1.1.0) · [MIT 许可证](LICENSE)
+**Minecraft 1.21.1 · NeoForge · Java 21**　[下载 v1.1.1](https://github.com/Civinar-Riley/riley-disassembly/releases/tag/v1.1.1) · [MIT 许可证](LICENSE)
 
 一张拆解台就能回收合成材料、取出装备附魔、拆分附魔书。装上磨盘即可手动使用，接入漏斗和燃料就能自动加工。
 
@@ -8,7 +8,11 @@
 
 ## 安装与合成
 
-将 [`riley-disassembly-1.21.1-neoforge-1.1.0.jar`](https://github.com/Civinar-Riley/riley-disassembly/releases/download/v1.1.0/riley-disassembly-1.21.1-neoforge-1.1.0.jar) 放入游戏实例的 `mods/` 目录。联机时，客户端与服务端都要安装。模组独立运行，无需其他前置模组。升级时请替换旧版 JAR。
+将 [`riley-disassembly-1.21.1-neoforge-1.1.1.jar`](https://github.com/Civinar-Riley/riley-disassembly/releases/download/v1.1.1/riley-disassembly-1.21.1-neoforge-1.1.1.jar) 放入游戏实例的 `mods/` 目录。联机时，客户端与服务端都要安装。模组独立运行，无需其他前置模组。升级时请替换旧版 JAR。
+
+创造模式下，打开「莱利的拆解台」标签页，即可取用拆解台和石、铁、钻石、下界合金四种磨盘。
+
+![独立创造模式标签页，集中展示拆解台和四种磨盘](docs/images/creative-tab.png)
 
 - 合成**拆解台**时，把工作台放在正中，四角放木板，其余四格放铁锭。木板可以混用。
 - 合成**石磨盘、铁磨盘或钻石磨盘**时，把木棍放在正中，上下左右各放一份同种材料。三种磨盘分别使用圆石、铁锭或钻石。
@@ -85,7 +89,7 @@
 ~~~sh
 ./gradlew -PgameTests runGameTestServer
 ./gradlew -PclientSmoke runClient
-python tools/verify.py build/libs/riley-disassembly-1.21.1-neoforge-1.1.0.jar
+python tools/verify.py build/libs/riley-disassembly-1.21.1-neoforge-1.1.1.jar
 ~~~
 
 客户端验收会在 `run/client-smoke/` 中创建独立测试世界，截图和检查结果位于该目录的 `verification/` 下。测试入口、测试配方和测试世界均不随正式包分发。

@@ -5,6 +5,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -208,6 +209,39 @@ public final class ClientSmoke {
         screen.mouseReleased(px, py, 0);
     }
 
+    private static void showCreativeTab(Minecraft mc) {
+        var screen = new CreativeModeInventoryScreen(mc.player, mc.level.enabledFeatures(), false);
+        mc.setScreen(screen);
+        var tab = Disassembly.TAB.get();
+        var page = screen.getCurrentPage();
+        if (!page.getVisibleTabs().contains(tab)) {
+            int nextX = screen.getGuiLeft() + 185, nextY = screen.getGuiTop() - 40;
+            require(screen.mouseClicked(nextX, nextY, 0), "cannot change creative page");
+            screen.mouseReleased(nextX, nextY, 0);
+            page = screen.getCurrentPage();
+        }
+        require(page.getVisibleTabs().contains(tab), "creative tab missing");
+        require(tab.getDisplayName().getString().equals("莱利的拆解台"), "creative tab title");
+        require(tab.getIconItem().is(Disassembly.TABLE_ITEM.get()), "creative tab icon");
+        int x = screen.getGuiLeft() + 27 * page.getColumn(tab) + 13;
+        int y = screen.getGuiTop() + (page.isTop(tab) ? -16 : 152);
+        require(screen.mouseClicked(x, y, 0) && screen.mouseReleased(x, y, 0), "cannot select creative tab");
+        var expected = List.of(Disassembly.TABLE_ITEM.get(), Disassembly.STONE.get(), Disassembly.IRON.get(),
+                Disassembly.DIAMOND.get(), Disassembly.NETHERITE.get());
+        var menu = screen.getMenu();
+        require(menu.items.size() == expected.size(), "creative tab item count");
+        for (int i = 0; i < expected.size(); i++) {
+            require(menu.getSlot(i).getItem().is(expected.get(i)), "creative tab slot " + i);
+        }
+        int itemX = screen.getGuiLeft() + 89, itemY = screen.getGuiTop() + 26;
+        screen.mouseClicked(itemX, itemY, 0);
+        screen.mouseReleased(itemX, itemY, 0);
+        require(menu.getCarried().is(Disassembly.NETHERITE.get()), "cannot take creative item");
+        menu.setCarried(ItemStack.EMPTY);
+        GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 24, 24);
+        next();
+    }
+
     private static boolean collected(Minecraft mc, TableMenu menu, int expected, int expectedBooks) {
         // Slot contents and menu data are separate updates. Wait for both before checking totals.
         int books = mc.player.getInventory().countItem(Items.ENCHANTED_BOOK);
@@ -285,7 +319,11 @@ public final class ClientSmoke {
         } else if (phase == 27 && mc.screen instanceof AdvancementsScreen && ticks >= 12) {
             capture("challenge");
         } else if (phase == 28) {
-            String report = "PASS | 40 states, 240 face groups, 5 item models, right-click open, preview, manual sword, take all, book split, recipe choice, automatic work, stop, batch, 9 earned and rendered advancements";
+            showCreativeTab(mc);
+        } else if (phase == 29 && mc.screen instanceof CreativeModeInventoryScreen && ticks >= 12) {
+            capture("creative-tab");
+        } else if (phase == 30) {
+            String report = "PASS | 40 states, 240 face groups, 5 item models, right-click open, preview, manual sword, take all, book split, recipe choice, automatic work, stop, batch, 9 earned and rendered advancements, creative tab title/icon/5 ordered items/item pickup";
             Files.writeString(OUT.resolve("result.txt"), report);
             Disassembly.LOGGER.info("[TableSmoke] {}", report);
             phase = -1;

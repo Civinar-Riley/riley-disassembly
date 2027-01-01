@@ -4,9 +4,11 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.advancements.critereon.PlayerTrigger;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -36,6 +38,7 @@ public final class Disassembly {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
     private static final DeferredRegister<RecipeType<?>> TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, ID);
@@ -50,6 +53,16 @@ public final class Disassembly {
     public static final DeferredItem<WheelItem> IRON = wheel(Wheel.IRON);
     public static final DeferredItem<WheelItem> DIAMOND = wheel(Wheel.DIAMOND);
     public static final DeferredItem<WheelItem> NETHERITE = wheel(Wheel.NETHERITE);
+    public static final Supplier<CreativeModeTab> TAB = CREATIVE_TABS.register("disassembly", () ->
+            CreativeModeTab.builder().title(Component.translatable("itemGroup.riley_disassembly"))
+                    .icon(() -> TABLE_ITEM.get().getDefaultInstance())
+                    .displayItems((parameters, output) -> {
+                        output.accept(TABLE_ITEM);
+                        output.accept(STONE);
+                        output.accept(IRON);
+                        output.accept(DIAMOND);
+                        output.accept(NETHERITE);
+                    }).build());
     public static final Supplier<BlockEntityType<TableEntity>> ENTITY = ENTITIES.register("disassembly_table", () ->
             BlockEntityType.Builder.of(TableEntity::new, TABLE.get()).build(null));
     public static final Supplier<MenuType<TableMenu>> MENU = MENUS.register("disassembly_table", () ->
@@ -63,6 +76,7 @@ public final class Disassembly {
     public Disassembly(IEventBus bus) {
         BLOCKS.register(bus);
         ITEMS.register(bus);
+        CREATIVE_TABS.register(bus);
         ENTITIES.register(bus);
         MENUS.register(bus);
         TYPES.register(bus);
